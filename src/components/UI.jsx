@@ -1,4 +1,4 @@
-import { useRef,useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useChat } from "../hooks/useChat";
 
 export const UI = ({ hidden, ...props }) => {
@@ -13,6 +13,30 @@ export const UI = ({ hidden, ...props }) => {
       input.current.value = "";
     }
   };
+
+  // Teclas 1-9 -> audio1..audio9, tecla 0 -> audio10
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // No disparar si el usuario está escribiendo en el input
+      if (document.activeElement === input.current) return;
+      if (loading || message) return;
+
+      let numero = null;
+      if (e.key >= "1" && e.key <= "9") {
+        numero = e.key;
+      } else if (e.key === "0") {
+        numero = "10";
+      }
+
+      if (numero !== null) {
+        chat(numero);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [chat, loading, message]);
+
   if (hidden) {
     return null;
   }
